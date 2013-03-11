@@ -12,7 +12,7 @@ The default Xcode 4.x project templates are located in the Xcode.app bundle. For
     Xcode.app/Contents/Developer/Library/Xcode/Templates/Project Templates/ 
 
 and for iOS app they are here:
-    Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/Xcode/Templates/Project Templates/
+ 	Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/Xcode/Templates/Project Templates/
 
 For custom templates, you're best to add them to your local library `~/Library/Developer/Xcode/Templates/` so that when you update Xcode it doesn't delete them all on you.
 
