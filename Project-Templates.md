@@ -1,24 +1,24 @@
-Xcode 4 project documentation is sparse. Here's what's I've found so far
+## NOTE TO READERS
+**This information is a work in progress. Most is probably right. Some of it is wrong. This document will be changing frequently. When I feel the documentation is sufficient, I'll remove this warning.**
 
-## Locations
+# Creating Xcode 4.x Project Templates
 
-The default Xcode templates are located in the Xcode.app bundle. For Mac apps they are here:
+Documentation is sparse. Here's what's I've figured out so far.
+
+## File Locations
+
+The default Xcode 4.x project templates are located in the Xcode.app bundle. For Mac apps they are here:
 
     Xcode.app/Contents/Developer/Library/Xcode/Templates/Project Templates/ 
 
 and for iOS app they are here:
-
     Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/Xcode/Templates/Project Templates/
 
-For custom templates, you can add them here:
-
-    ~/Library/Developer/Xcode/Templates/
-
- using a similar directory structure as the locations above.
+For custom templates, you're best to add them to your local library `~/Library/Developer/Xcode/Templates/` so that when you update Xcode it doesn't delete them all on you.
 
 ## Contents
 
-The only required file in a template is the `TemplateInfo.plist` file. A typical file looks something like this (which happens to be a shared template to include a Cocoapods Podfile in the project):
+The only required file in a template is the `TemplateInfo.plist` file. A typical file looks something like this (which happens to be a template to include a Cocoapods Podfile in the project):
 
 	<?xml version="1.0" encoding="UTF-8"?>
 	<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -31,7 +31,7 @@ The only required file in a template is the `TemplateInfo.plist` file. A typical
 		<string>CocoaPods</string>
 	
 		<key>Description</key>
-		<string>NSBoilerplate CocoaPods template. Requires iOS5 and Includes: BlocksKit, SSToolkit, CocoaLumberjack, Reachability, SVProgressHUD, AFNetworking, IAPValidation, IAPManager</string>
+		<string>NSBoilerplate CocoaPods template.</string>
 	
 		<key>Kind</key>
 		<string>Xcode.Xcode3.ProjectTemplateUnitKind</string>
@@ -56,6 +56,7 @@ The only required file in a template is the `TemplateInfo.plist` file. A typical
 	pod 'AFNetworking', '1.1.0'
 	pod 'IAPValidation', '0.0.1'
 	pod 'IAPManager', '0.2.0'
+	
 	</string>
 
 		</dict>
@@ -78,7 +79,6 @@ The only required file in a template is the `TemplateInfo.plist` file. A typical
 ## TemplateInfo.plist Keys:
 
 TemplateInfo.plist can contain a number of keys. Here's what each of them do.
-
  
 ### `Identifier`
 
@@ -131,6 +131,18 @@ example:
         <string>com.apple.dt.unit.prefixable</string>
     </array>
 
+### `Injection Targets`
+
+Injections targets are similar to categories in Objective-C. A template that include injection targets will become an ancestor of that target template if both are included in the ancestors of another project template. 
+
+example:
+
+	<key>InjectionTargets</key>
+	<array>
+		<string>com.nsboilerplate.template.project.CocoaPods</string>
+	</array>
+
+
 ### `Concrete`
 
 This is a boolean used by Xcode to determine if the templates should be shown in the new projects dialog. If false the template is hidden and if true it's visible. This is useful for creating shared templates of common functionality that are not full project templates in themselves.
@@ -142,28 +154,211 @@ example:
 
 ### `Definitions`
 
+Here's where things start to get interesting. Definitions list the variables and files in the templates but they're not actually added to the project yet. This is just a list of the things that could be added.
 
-example:
+For example, if you want add a given file called `README.md` to your project, you need to add a definition such as this: 
+
+	<key>Definitions</key>
+	<dict>
+		<key>README.md</key>
+		<dict>
+			<key>Path</key>
+			<string>README.md</string>
+			<key>TargetIndices</key>
+			<array/>
+		</dict>
+	</dict>
+
+The keys in the definition start by specifying the file you're editing or creating. In this particular example the file `README.md` is created by copy it from the template's folder as defined by the `dict`'s `Path`. I don't want to add the README file to the `Copy Bundle Resources` build phase so I've also included the `TargetIndices` with an empty array to specify no targets.
+
+As I mentioned, the definitions `dict` keys at the actual files so if I had wanted the README placed in a subfolder, that would need to be part of the key. For example, to place it in a Documentation sub directory you would use:
+
+	<key>Docuemtation/README.md</key>
+
+or to place it in the project's parent directory you could use:
+
+	<key>../README.md</key>
+
+Each `dict` value in the definitions `dict` has a number of possible keys including:
+
+* `Path` — a `string` to the path of a resource in the template folder that will be copied to the key's location.
+* `TargetIndices` — an`array` of target names to which the file should be added in the `Copy Bundle Resources` build phase.
+* `Group` — a `string` or `array` representing the Group whee the files should be included in the Xcode project file browser. If an `array` of `string` elements is defined then each string represents a subgroup. For example "Supporting Files > Documentation" would be:
+
+	<key>Definitions</key>
+	<dict>
+		<key>README.m</key>
+		<dict>
+			<key>Group</key>
+			<array>
+				<string>Supproting Files</string>
+				<string>Documention</string>
+			</array>
+		</dict>
+	</dict>
 	
-    <key>Definitions</key>
+* `Beginning` — a `string` to add to the beginning of the content.
+* `End` — a `string` to add to the end of the content.
+* `Indent` — an `integer` that represents the number of indent placeholders the content should be indented.
+ 
+As well, if the definition dictionary values is a `sting` element, then the content of the element will be used as the content.
 
+	<key>Definitions</key>
+	<dict>
+		<key>README.md</key>
+		<string>This is just an example file.</string>
+	</dict>
 
 ### `Nodes`
 
-Create or copy files to you project (based on the "Definitions") .
+Once you have definitions in place you need to create nodes that create or copy files to your project.
+
+The `Nodes` `array` is simply a list of the keys in the `Definitions` `dict` that are included int the template. Later, we look at the New Project Wizard, you'll see how to optionally include nodes based on user selections.
+
+Nodes take the format:
+
+	<key>Nodes</key>
+	<array>
+		<string>DEFINITIONS_KEY</string>
+		<string>DEFINITIONS_KEY</string>
+		<string>DEFINITIONS_KEY</string>
+	</array>
+
+where `DEFINITIONS_KEY`s are replaced with keys defined in the `Definitions` element. 
+
+### Merging Templates and Content
+
+The trick to building a template is using the ancestry, definitions and nodes to assemble a file.
+
+** IS THIS WHAT IT's CALLED???**
+
+In order to merge multiple templates, definition keys can also identify the content area using a sort of namespace appended to the end of the key with a colon (:), for example:
+
+	README.md:installation
+
+and 
+ 
+	README.md:contributors
+
+The content namespaces allow the Xcode template processor to identify multiple segments of a particular file and assemble them together as one. For example, let's look at a few templates that will create a `MyClass.m` implementation file with a few methods.
+ 
+First, we'll start in a base template and define an empty method signature and open/close braces for `exampleAction`: 
+
+	<key>Identifier</key>
+	<string>com.example.base</string>
+	<key>Definitions</key>
+	<dict>
+		<key>MyClass.m:exampleAction</key>
+		<dict>
+			<key>Beginning</key>
+			<string>- (void)exampleAction
+{
+	// Just an example.
+			</string>
+			<key>End</key>
+			<string>
+}
+			</string>
+			<key>Indent</key>
+			<integer>1</integer>
+		</dict>
+	</dict>
+	<key>Nodes</key>
+	<array>
+		<string>MyClass.m:exampleAction</string>
+	</array>
+
+This `com.example.base` template includes a definition for `MyClass.m:exampleAction`. If we created a new project based on this template we would end up with a `MyClass.m` file with the following `exampleAction` method:
+
+	- (void)exampleAction
+	{
+		// Just an example.
+	}
+
+So far so good. But let's say that in another template, we want to add some code inside `exampleAction`'s implementation. For that, we would set the templates ancestor to be `com.example.base` and define an additional suffix on `MyClass.m:exampleAction` 
+
+	<key>Identifier</key>
+	<string>com.example.setup</string>
+	<key>Ancestors</key>
+    <array>
+        <string>com.example.base</string>
+    </array>
+	<key>Definitions</key>
+	<dict>
+		<key>MyClass.m:exampleAction:setup</key>
+		<string>self.label.text = @&quot;Hello&quot;</string>
+	</dict>
+	<key>Nodes</key>
+	<array>
+		<string>MyClass.m:exampleAction:setup</string>
+	</array>
+
+Now, if we were to use the `com.example.setup` template to create a project, `MyClass.m` would contain:
+
+	- (void)exampleAction
+	{
+		// Just an example.
+		self.label.text = @"Hello";
+	}
+ 
+You'll notice that XML special characters such as `&quot;` need to be escaped in the template and the resulting code was indented properly due to the `<indent>` set in the definition of `MyClass.m:exampleAction` in `com.example.base`.
+
+Now, let's extend this further and add another template that will insert code before the `self.label` line as well as add another method.
+
+	<key>Identifier</key>
+	<string>com.example.colours</string>
+	<key>Ancestors</key>
+    <array>
+        <string>com.example.setup</string>
+    </array>
+	<key>Definitions</key>
+	<dict>
+		<key>MyClass.m:exampleAction:setup</key>
+		<dict>
+			<key>Before</key>
+			<string>self.label.color = [self color];</string>
+		</dict>
+		<key>MyClass.m:color</key>
+		<string>
+	- (UIColor *)color {
+		return [UIColor redColor];
+	}
+		</string>
+	</dict>
+	<key>Nodes</key>
+	<array>
+		<string>MyClass.m:exampleAction:setup</string>
+		<string>MyClass.m:color</string>
+	</array>
+
+Now, the resulting `MyClass.m` would contain:
+
+	- (void)exampleAction
+	{
+		// Just an example.
+		self.label.color = [self color];
+		self.label.text = @"Hello";
+	}
+
+	- (UIColor *)color {
+		return [UIColor redColor];
+	}
+
+## Variables
+
+
+## Optional Content with the New Projet Wizard
 
 ### `Options`
 
-Configuration for the New Project wizard.
+## Build Properties
 
 ### `Platforms`
 ### `Project`
 ### `Targets`
 
 
+### `Macros`
 
+No idea yet how these work???
 
-# Additional Reading
-
-<http://blog.boreal-kiss.net/2011/03/11/a-minimal-project-template-for-xcode-4/>
-<https://github.com/borealkiss/Minimal-Template>
