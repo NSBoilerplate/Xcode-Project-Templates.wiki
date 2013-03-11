@@ -5,7 +5,7 @@
 
 Documentation is sparse. Here's what's I've figured out so far.
 
-## File Locations
+## Template Locations
 
 The default Xcode 4.x project templates are located in the Xcode.app bundle. For Mac apps they are here:
 
@@ -17,9 +17,13 @@ and for iOS app they are here:
 
 For custom templates, you're best to add them to your local library `~/Library/Developer/Xcode/Templates/` so that when you update Xcode it doesn't delete them all on you.
 
-## Contents
+## Template File Structure
 
-The only required file in a template is the `TemplateInfo.plist` file. A typical file looks something like this (which happens to be a template to include a Cocoapods Podfile in the project):
+The only required file in a template is the `TemplateInfo.plist` file. You can also include additional files alongside your plist that you can then copy into new projects.
+
+## TemplateInfo.plist
+
+A typical file looks something like this (which happens to be a template to include a Cocoapods Podfile in the project):
 
 	<?xml version="1.0" encoding="UTF-8"?>
 	<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -76,12 +80,14 @@ The only required file in a template is the `TemplateInfo.plist` file. A typical
 	</dict>
 	</plist>
 
-
-## TemplateInfo.plist Keys:
-
 TemplateInfo.plist can contain a number of keys. Here's what each of them do.
  
-### `Identifier`
+ 
+### Template Identification 
+ 
+Template need te be identified with a unique id and you can optionally include additional descriptors that will appear in Xcode when the templates are selected.  
+ 
+#### `Identifier`
 
 This is the unique id of the template. Each template needs to have a different id and this id can be used to reference this template from other templates in ancestry and such.
 
@@ -91,7 +97,7 @@ example:
     <string>com.nsboilerplate.template.project.CocoaPods</string>
 
 
-### `Name`
+#### `Name`
 
 The name of the template.
 
@@ -100,7 +106,7 @@ example:
 		<key>Name</key>
 		<string>CocoaPods</string>
 
-### `Description`
+#### `Description`
 
 The description of the template.
 
@@ -109,7 +115,7 @@ example:
     <key>Description</key>
     <string>NSBoilerplate CocoaPods template.</string>
 	
-### `Kind`
+#### `Kind`
 
 The kind of template. For projects this is always `Xcode.Xcode3.ProjectTemplateUnitKind`.
 
@@ -118,7 +124,20 @@ example:
     <key>Kind</key>
     <string>Xcode.Xcode3.ProjectTemplateUnitKind</string>
 
-### `Ancestors`
+#### `Concrete`
+
+This is a boolean used by Xcode to determine if the templates should be shown in the new projects dialog. If false the template is hidden and if true it's visible. This is useful for creating shared templates of common functionality that are not full project templates in themselves.
+
+example:
+
+    <key>Contrete</key>
+    <true/>
+
+### Inheritance
+
+Templates can also inherit from one another. This allows multiple templates to be merged into one larger templates, reusing common options and files.
+
+#### `Ancestors`
 
 These are a list of the id's of other templates from which this template inherits.
 
@@ -132,7 +151,7 @@ example:
         <string>com.apple.dt.unit.prefixable</string>
     </array>
 
-### `Injection Targets`
+#### `InjectionTargets`
 
 Injections targets are similar to categories in Objective-C. A template that include injection targets will become an ancestor of that target template if both are included in the ancestors of another project template. 
 
@@ -143,17 +162,11 @@ example:
 		<string>com.nsboilerplate.template.project.CocoaPods</string>
 	</array>
 
+### Content Generation 
 
-### `Concrete`
+The purpose of a template is to create and edit a set of files to start a project. These files can be copied from existing files in the template directory or created on the fly based on content of the templates. 
 
-This is a boolean used by Xcode to determine if the templates should be shown in the new projects dialog. If false the template is hidden and if true it's visible. This is useful for creating shared templates of common functionality that are not full project templates in themselves.
-
-example:
-
-    <key>Contrete</key>
-    <true/>
-
-### `Definitions`
+#### `Definitions`
 
 Here's where things start to get interesting. Definitions list the variables and files in the templates but they're not actually added to the project yet. This is just a list of the things that could be added.
 
@@ -210,7 +223,7 @@ As well, if the definition dictionary values is a `sting` element, then the cont
 		<string>This is just an example file.</string>
 	</dict>
 
-### `Nodes`
+#### `Nodes`
 
 Once you have definitions in place you need to create nodes that create or copy files to your project.
 
@@ -227,7 +240,8 @@ Nodes take the format:
 
 where `DEFINITIONS_KEY`s are replaced with keys defined in the `Definitions` element. 
 
-### Merging Templates and Content
+
+## Merging Templates and Content
 
 The trick to building a template is using the ancestry, definitions and nodes to assemble a file.
 
@@ -345,12 +359,53 @@ Now, the resulting `MyClass.m` would contain:
 		return [UIColor redColor];
 	}
 
+Definition keys can also include wildcards, for example:
+
+	*:comments
+	*:import:*
+	
+TODO discuss
+
+as well as variables
+
+	__PACKAGENAME__Class.m
+	
+where `__PACKAGENAME__` would be replaced by the actual package name.
+
 ## Variables
 
+TODO need to create a definitive list
 
-## Optional Content with the New Projet Wizard
+* `___IMPORTHEADER_categoryClass___`
+* `___VARIABLE_categoryClass:identifier___`
 
-### `Options`
+* `___IMPORTHEADER_extensionClass___`
+* `___VARIABLE_extensionClass:identifier___`
+* `___VARIABLE_extensionName:identifier___`
+
+* `___IMPORTHEADER_cocoaTouchSubclass___`
+* `___VARIABLE_cocoaTouchSubclass___`
+
+* `___VARIABLE_classPrefix:identifier___` – the class prefix as specified in the New Project wizard.
+* `___COPYRIGHT___` – the copyright message.
+* `___DATE___` — the current date when the new project is created.
+* `___DIRECTORY___` — the full path of directory in which the new file is being created.
+* `___FILEBASENAME___` — the current file name without extension.
+* `___FILEBASENAMEASIDENTIFIER___` — same as `FILEBASENAME`, but modified to be a legal C-style identifier.
+* `___FILEEXTENSION___` — the extension of the file.
+* `___FILENAME___` — the file name (with extension) as typed by the user.
+* `___FULLUSERNAME___` — the full name of the current Xcode user.
+* `___ORGANIZATIONNAME___` — the organization name as specified in the New Project wizard.
+* `___PACKAGENAME___` — package name entered by the user in the New Project wizard.
+* `___PROJECTNAME___` — the name of the project in which file is created, empty if no project.
+* `___PROJECTNAMEASIDENTIFIER___` — same as `PROJECTNAME`, but modified to be a legal C-style identifier.
+* `___TIME___` – the current time when the file is created.
+* `___USERNAME___` – the account name of the logged-in user.
+ 
+ 
+## New Projet Wizard
+
+### TemplateInfo.plist `Options`
 
 ## Build Properties
 
@@ -358,8 +413,7 @@ Now, the resulting `MyClass.m` would contain:
 ### `Project`
 ### `Targets`
 
-
-### `Macros`
+## `Macros`
 
 No idea yet how these work???
 
