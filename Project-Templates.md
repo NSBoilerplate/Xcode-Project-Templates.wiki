@@ -75,6 +75,86 @@ The only required file in a template is the `TemplateInfo.plist` file. A typical
 	</plist>
 
 
+## TemplateInfo.plist Keys:
+
+TemplateInfo.plist can contain a number of keys. Here's what each of them do.
+
+ 
+### `Identifier`
+
+This is the unique id of the template. Each template needs to have a different id and this id can be used to reference this template from other templates in ancestry and such.
+
+example: 
+
+    <key>Identifier</key>
+    <string>com.nsboilerplate.template.project.CocoaPods</string>
+
+
+### `Name`
+
+The name of the template.
+
+example:
+
+		<key>Name</key>
+		<string>CocoaPods</string>
+
+### `Description`
+
+The description of the template.
+
+example:
+
+    <key>Description</key>
+    <string>NSBoilerplate CocoaPods template.</string>
+	
+### `Kind`
+
+The kind of template. For projects this is always `Xcode.Xcode3.ProjectTemplateUnitKind`.
+
+example:
+
+    <key>Kind</key>
+    <string>Xcode.Xcode3.ProjectTemplateUnitKind</string>
+
+### `Ancestors`
+
+These are a list of the id's of other templates from which this template inherits.
+
+example:
+
+    <key>Ancestors</key>
+    <array>
+        <string>com.nsboilerplate.template.project.CocoaPods</string>
+        <string>com.apple.dt.unit.objectiveCApplication</string>
+        <string>com.apple.dt.unit.iPhoneBase</string>
+        <string>com.apple.dt.unit.prefixable</string>
+    </array>
+
+### `Concrete`
+
+This is a boolean used by Xcode to determine if the templates should be shown in the new projects dialog. If false the template is hidden and if true it's visible. This is useful for creating shared templates of common functionality that are not full project templates in themselves.
+
+example:
+
+    <key>Contrete</key>
+    <true/>
+
+### `Definitions
+
+
+example:
+	
+    <key>Definitions</key>
+
+
+
+### `Definitions`
+### `Nodes`
+### `Options`
+### `Platforms`
+### `Project`
+### `Targets`
 
 
 
