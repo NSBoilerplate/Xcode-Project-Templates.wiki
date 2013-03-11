@@ -140,7 +140,7 @@ example:
     <key>Contrete</key>
     <true/>
 
-### `Definitions
+### `Definitions`
 
 
 example:
@@ -148,10 +148,14 @@ example:
     <key>Definitions</key>
 
 
-
-### `Definitions`
 ### `Nodes`
+
+Create or copy files to you project (based on the "Definitions") .
+
 ### `Options`
+
+Configuration for the New Project wizard.
+
 ### `Platforms`
 ### `Project`
 ### `Targets`
