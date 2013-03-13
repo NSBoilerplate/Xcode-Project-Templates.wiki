@@ -1,9 +1,6 @@
 ## NOTE TO READERS
 **This information is a work in progress. Most is probably right. Some of it is wrong. This document will be changing frequently. When I feel the documentation is sufficient, I'll remove this warning.**
 
-# Creating Xcode 4.x Project Templates
-
-Documentation is sparse. Here's what's I've figured out so far.
 
 ## Template Locations
 
