@@ -651,12 +651,12 @@ The `Type` defines what sort of input you're expecting. Type can be one of:
 
 #### `static` 
 
-Static shows the default values as static text in the wizard. This is useful for displaying the outcome of a result after selecting different options.
+A static option will show the values as static text in the wizard. If the option already has a value (identified by the `Identifier`) then it will display the current value, otherwise it will display the `Default`. This is useful for displaying the outcome of a result after selecting different options.
 
 ```xml
 	<dict>
 		<key>Identifier</key>
-		<string>productName</string>
+		<string>aStaticString</string>
 		<key>Name</key>
 		<string>A static example</string>
 		<key>Default</key>
@@ -666,7 +666,7 @@ Static shows the default values as static text in the wizard. This is useful for
 	</dict>
 ```
 
-[TODO include image]
+![Image of static in New Project Wizard](images/option-static.png)
 
 #### `checkbox` (and `Units`)
 
@@ -709,7 +709,7 @@ Checkboxes allow you to create boolean options by displaying checkbox. For a che
 	</dict>
 ```
 
-[TODO include image]
+![Image of checkbox in New Project Wizard](images/option-checkbox.png)
 
 #### `text`
 
@@ -718,7 +718,7 @@ Text allows you to add simple text inputs for things like project / class names 
 ```xml
 	<dict>
 		<key>Description</key>
-		<string>Your API key/string>
+		<string>Your API key</string>
 		<key>Identifier</key>
 		<string>apiKey</string>
 		<key>Name</key>
@@ -730,7 +730,7 @@ Text allows you to add simple text inputs for things like project / class names 
 	</dict> 
 ```
 
-[TODO include image]
+![Image of text in New Project Wizard](images/option-text.png)
 
 #### `class` 
 
@@ -753,6 +753,33 @@ Class is a pre-defined list of the project's available classes.
 	</dict>
 ```
 
+
+#### `popup`
+
+If you want to show a single choice of multiple items you can use `popup` with the values specified in `Values`.  
+
+```xml
+	<dict>
+		<key>Identifier</key>
+		<string>deviceFamily</string>
+		<key>Name</key>
+		<string>Device Family</string>
+		<key>Description</key>
+		<string>What device family.</string>
+		<key>Type</key>
+		<string>popup</string>
+		<key>Default</key>
+		<string>iPhone</string>
+		<key>Values</key>
+		<array>
+			<string>iPhone</string>
+			<string>iPad</string>
+		</array>
+	</dict>
+```
+
+![Image of popup in New Project Wizard](images/option-popup.png)
+
 #### `buildSetting`
 
 Including a `buildSetting` options allows you to update the buld settings specified in `Name` with the values specified in `Values`. For example:
@@ -773,30 +800,6 @@ Including a `buildSetting` options allows you to update the buld settings specif
 		<key>Values</key>
 		<array>
 			<string>NO</string>
-		</array>
-	</dict>
-```
-
-#### `popup`
-
-If you want to show a single choice of multiple items you can use `popup` with the values specified in `Values`.  
-
-```xml
-	<dict>
-		<key>Identifier</key>
-		<string>deviceFamily</string>
-		<key>Name</key>
-		<string>Device Family</string>
-		<key>Description</key>
-		<string>What device family to create the file for.</string>
-		<key>Type</key>
-		<string>popup</string>
-		<key>Default</key>
-		<string>iPhone</string>
-		<key>Values</key>
-		<array>
-			<string>iPhone</string>
-			<string>iPad</string>
 		</array>
 	</dict>
 ```
