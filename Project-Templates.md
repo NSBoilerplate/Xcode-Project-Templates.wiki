@@ -215,11 +215,15 @@ The keys in the definition start by specifying the file you're editing or creati
 
 As I mentioned, the definitions `dict` keys at the actual files so if I had wanted the README placed in a subfolder, that would need to be part of the key. For example, to place it in a Documentation sub directory you would use:
 
+```xml
 	<key>Docuemtation/README.md</key>
+```
 
 or to place it in the project's parent directory you could use:
 
+```xml
 	<key>../README.md</key>
+```
 
 Each `dict` value in the definitions `dict` has a number of possible keys including:
 
@@ -227,6 +231,7 @@ Each `dict` value in the definitions `dict` has a number of possible keys includ
 * `TargetIndices` — an`array` of target names to which the file should be added in the `Copy Bundle Resources` build phase.
 * `Group` — a `string` or `array` representing the Group whee the files should be included in the Xcode project file browser. If an `array` of `string` elements is defined then each string represents a subgroup. For example "Supporting Files > Documentation" would be:
 
+```xml
 	<key>Definitions</key>
 	<dict>
 		<key>README.m</key>
@@ -238,6 +243,7 @@ Each `dict` value in the definitions `dict` has a number of possible keys includ
 			</array>
 		</dict>
 	</dict>
+```
 	
 * `Beginning` — a `string` to add to the beginning of the content.
 * `End` — a `string` to add to the end of the content.
@@ -245,11 +251,13 @@ Each `dict` value in the definitions `dict` has a number of possible keys includ
  
 As well, if the definition dictionary values is a `sting` element, then the content of the element will be used as the content.
 
+```xml
 	<key>Definitions</key>
 	<dict>
 		<key>README.md</key>
 		<string>This is just an example file.</string>
 	</dict>
+```
 
 #### `Nodes`
 
@@ -259,12 +267,14 @@ The `Nodes` `array` is simply a list of the keys in the `Definitions` `dict` tha
 
 Nodes take the format:
 
+```xml
 	<key>Nodes</key>
 	<array>
 		<string>DEFINITIONS_KEY</string>
 		<string>DEFINITIONS_KEY</string>
 		<string>DEFINITIONS_KEY</string>
 	</array>
+```
 
 where `DEFINITIONS_KEY`s are replaced with keys defined in the `Definitions` element. 
 
@@ -277,16 +287,21 @@ The trick to building a template is using the ancestry, definitions and nodes to
 
 In order to merge multiple templates, definition keys can also identify the content area using a sort of namespace appended to the end of the key with a colon (:), for example:
 
-	README.md:installation
+```xml
+	<key>README.md:installation</key>
+```
 
 and 
  
-	README.md:contributors
+```xml
+	<key>README.md:contributors</key>
+```
 
 The content namespaces allow the Xcode template processor to identify multiple segments of a particular file and assemble them together as one. For example, let's look at a few templates that will create a `MyClass.m` implementation file with a few methods.
  
 First, we'll start in a base template and define an empty method signature and open/close braces for `exampleAction`: 
 
+```xml
 	<key>Identifier</key>
 	<string>com.example.base</string>
 	<key>Definitions</key>
@@ -310,16 +325,20 @@ First, we'll start in a base template and define an empty method signature and o
 	<array>
 		<string>MyClass.m:exampleAction</string>
 	</array>
+```
 
 This `com.example.base` template includes a definition for `MyClass.m:exampleAction`. If we created a new project based on this template we would end up with a `MyClass.m` file with the following `exampleAction` method:
 
+```Objective-C
 	- (void)exampleAction
 	{
 		// Just an example.
 	}
+```
 
 So far so good. But let's say that in another template, we want to add some code inside `exampleAction`'s implementation. For that, we would set the templates ancestor to be `com.example.base` and define an additional suffix on `MyClass.m:exampleAction` 
 
+```xml
 	<key>Identifier</key>
 	<string>com.example.setup</string>
 	<key>Ancestors</key>
@@ -335,19 +354,23 @@ So far so good. But let's say that in another template, we want to add some code
 	<array>
 		<string>MyClass.m:exampleAction:setup</string>
 	</array>
+```
 
 Now, if we were to use the `com.example.setup` template to create a project, `MyClass.m` would contain:
 
+```Objective-C
 	- (void)exampleAction
 	{
 		// Just an example.
 		self.label.text = @"Hello";
 	}
- 
+```
+
 You'll notice that XML special characters such as `&quot;` need to be escaped in the template and the resulting code was indented properly due to the `<indent>` set in the definition of `MyClass.m:exampleAction` in `com.example.base`.
 
 Now, let's extend this further and add another template that will insert code before the `self.label` line as well as add another method.
 
+```xml
 	<key>Identifier</key>
 	<string>com.example.colours</string>
 	<key>Ancestors</key>
@@ -373,9 +396,11 @@ Now, let's extend this further and add another template that will insert code be
 		<string>MyClass.m:exampleAction:setup</string>
 		<string>MyClass.m:color</string>
 	</array>
+```
 
 Now, the resulting `MyClass.m` would contain:
 
+```Objective-C
 	- (void)exampleAction
 	{
 		// Just an example.
@@ -386,14 +411,23 @@ Now, the resulting `MyClass.m` would contain:
 	- (UIColor *)color {
 		return [UIColor redColor];
 	}
+```
 
 Definition keys can also include wildcards, for example:
 
-	*:implementation:dealloc
-	*:implementation:dealloc:*
+```xml
+	<key>*:implementation:dealloc</key>
+```
+
+or 
+
+```xml
+	<key>*:implementation:dealloc:*</key>
+```
 
 These definitions are defined using some generic strings and variables.	
 	
+```xml
 	<key>Definitions</key>
 	<dict>
 		<key>*:implementation:dealloc</key>
@@ -411,22 +445,26 @@ These definitions are defined using some generic strings and variables.
 		<key>*:implementation:dealloc:*</key>
 		<string>[___*___ release];</string>
 	</dict>
+```
 
 By using the special `___*___` wildcard variable in the definition, the Nodes array can then be used to directly insert content based on the path name, for example:
 
+```xml
 	<key>Nodes</key>
 	<array>
 	    <string>MasterViewController.m:implementation:dealloc:_detailViewController</string>
 	</array>
+```
 	
 creates:
 
+```Objective-C
 	- (void)dealloc
 	{
 		[_detailViewController release];
 		[super dealloc];
 	}
-	
+```	
 
 The wildcard represents the remaining value in the key.
 
@@ -434,7 +472,6 @@ Keys and other parts of the template can use other constants as well.
 
 
 ## Constants
-
 
 constants in `TemplateInfo.plist` files are identified by a triple underscore (`___`) on either side of the constant's name, such as:
 
@@ -472,6 +509,7 @@ Constants can also be created via Macros and from the New Project Wizard Options
 
 Macros are a way of defining your own constants in templates. For example, here's a macro that's used in the ARC Template
 
+```xml
     <key>Macros</key>
     <dict>
         <key>AR</key>
@@ -481,6 +519,7 @@ Macros are a way of defining your own constants in templates. For example, here'
         <key>RT</key>
         <string> retain]</string>
     </dict> 
+```
 
 These macros define three constants:
 
@@ -491,14 +530,17 @@ These macros define three constants:
 
 Using these constants, you could write template output using the following format:
 
-    self.window = ___RP___[[UIWindow alloc] initWithFrame:[[UIScreen mainScreen] bounds]]___AR___;
+	self.window = ___RP___[[UIWindow alloc] initWithFrame:[[UIScreen mainScreen] bounds]]___AR___;
 
 combined with the constants above, the output would be 
 
+```Objective-C
     self.window = [[[UIWindow alloc] initWithFrame:[[UIScreen mainScreen] bounds]] autorelease];
+```
     
 However, in the case of the ARC template, if the user opts to use ARC instead, then the macros are defined with empty strings:
 
+```xml
     <key>Macros</key>
     <dict>
         <key>AR</key>
@@ -508,10 +550,13 @@ However, in the case of the ARC template, if the user opts to use ARC instead, t
         <key>RT</key>
         <string></string>
     </dict> 
+```
 
 and the same template content would result in ARC complient code without the autorelease and opening bracket:
 
+```Objective-C
     self.window = [[UIWindow alloc] initWithFrame:[[UIScreen mainScreen] bounds]];
+```
 
 See below for more on the New Project Wizard.
 
@@ -537,8 +582,10 @@ The `Options` element is an array of `dict`s that define each option in the New 
 
 An identifier which is like a variable name that represents the value of the option, for example:
 
+```xml
     <key>Identifier</key>
     <string>useARC</string>
+```
 
 As described earlier, a constant with the selected value will be created in the format `___VARIABLE_identifier___`, for example `___VARIABLE_userARC___`.
 
@@ -546,49 +593,60 @@ As described earlier, a constant with the selected value will be created in the 
 
 A general description of what the option is for, which may be used for additional contextual help, for example:
 
+```xml
     <key>Description</key>
     <string>Whether the new project should use Automatic Reference Counting</string>
-
+```
 
 ### `Default`
 
 The default value for the option, for example:
 
+```xml
     <key>Default</key>
     <string>true</string>
+```
 
 ### `SortOrder`
 
 An integer used to sort the options in the New Project Wizard, for example:
 
+```xml
     <key>SortOrder</key>
     <integer>2</integer>
- 
+``` 
  
 ### `Name`
  
  A label
  
- 			<key>Name</key>
-			<string>Category</string>
-			
+```xml
+	<key>Name</key>
+	<string>Category</string>
+```			
 ### `NotPersisted`
 			
-			<key>NotPersisted</key>
-			<true/>
+```xml
+	<key>NotPersisted</key>
+	<true/>
+```
 
 ### `Required`
 			
-			<key>Required</key>
-			<true/>
+```xml
+	<key>Required</key>
+	<true/>
+```
 
 ### `RequiredOptions`
  
- 		<key>RequiredOptions</key>
-		<dict>
-			<key>cocoaTouchSubclass</key>
-			<string>UITableViewController</string>
-		</dict>
+```xml
+	<key>RequiredOptions</key>
+	<dict>
+		<key>cocoaTouchSubclass</key>
+		<string>UITableViewController</string>
+	</dict>
+```
 		
 ### 'Type' 
 
@@ -598,6 +656,7 @@ The `Type` defines what sort of input you're expecting. Type can be one of:
 
 Static shows the default values as static text in the wizard. This is useful for displaying the outcome of a result after selecting different options.
 
+```xml
 	<dict>
 		<key>Identifier</key>
 		<string>productName</string>
@@ -608,6 +667,7 @@ Static shows the default values as static text in the wizard. This is useful for
 		<key>Type</key>
 		<string>static</string>
 	</dict>
+```
 
 [TODO include image]
 
@@ -615,6 +675,7 @@ Static shows the default values as static text in the wizard. This is useful for
 
 Checkboxes allow you to create boolean options by displaying checkbox. For a checkbox to work properly you also need to include the `Units` key with a set of Definitions and Nodes that will be applied depending on the boolean selection. For example, here we offer a checkbox to include a README file:
 
+```xml
 	<dict>
 		<key>Default</key>
 		<string>true</string>
@@ -649,14 +710,15 @@ Checkboxes allow you to create boolean options by displaying checkbox. For a che
 			</array>
 		</dict>
 	</dict>
+```
 
 [TODO include image]
-
 
 #### `text`
 
 Text allows you to add simple text inputs for things like project / class names or API keys.
 
+```xml
 	<dict>
 		<key>Description</key>
 		<string>Your API key/string>
@@ -669,6 +731,7 @@ Text allows you to add simple text inputs for things like project / class names 
 		<key>Type</key>
 		<string>text</string>
 	</dict> 
+```
 
 [TODO include image]
 
@@ -676,6 +739,7 @@ Text allows you to add simple text inputs for things like project / class names 
 
 Class is a pre-defined list of the project's available classes.
 
+```xml
 	<dict>
 		<key>Default</key>
 		<string>NSObject</string>
@@ -690,11 +754,13 @@ Class is a pre-defined list of the project's available classes.
 		<key>Type</key>
 		<string>class</string>
 	</dict>
+```
 
 #### `buildSetting`
 
 Including a `buildSetting` options allows you to update the buld settings specified in `Name` with the values specified in `Values`. For example:
 
+```xml
 	<dict>
 		<key>Identifier</key>
 		<string>usingARC</string>
@@ -712,12 +778,13 @@ Including a `buildSetting` options allows you to update the buld settings specif
 			<string>NO</string>
 		</array>
 	</dict>
-
+```
 
 #### `popup`
 
 If you want to show a single choice of multiple items you can use `popup` with the values specified in `Values`.  
 
+```xml
 	<dict>
 		<key>Identifier</key>
 		<string>deviceFamily</string>
@@ -735,11 +802,13 @@ If you want to show a single choice of multiple items you can use `popup` with t
 			<string>iPad</string>
 		</array>
 	</dict>
+```
 
 #### Options across templates
 
 You can use the values of options from one template in another. Using our README example from earlier, another template could include 
 
+```xml
 	<key>Options</key>
 	<array>
 		<dict>
@@ -752,6 +821,7 @@ You can use the values of options from one template in another. Using our README
 			</dict>
 		</dict>
 	</array> 
+```
 
 ## Build Properties
 
@@ -759,6 +829,7 @@ You can use the values of options from one template in another. Using our README
 
 The Project dictionary specifies project level settings in either the `Configurations` key (allowing you to specify settings for individual configurations) or the `SharedSettings` key (applies to all configurations). The configureable keys are any of the standard build settings you're familiar with.
 
+```xml
 	<key>Project</key>
 	<dict>
 		<key>Configurations</key>
@@ -783,12 +854,13 @@ The Project dictionary specifies project level settings in either the `Configura
 			<string>YES</string>
 		</dict>
 	</dict>
-	
+```	
 
 ### `Targets`
 
 Targets are very similar to the `Project` group however they apply to the target level builds settings. Along with `Configurations` and `SharedSettings` you can specify an array of `Frameworks` to include in the target and a `Name` for the target.
 
+```xml
 	<key>Targets</key>
 	<array>
 		<dict>
@@ -816,3 +888,5 @@ Targets are very similar to the `Project` group however they apply to the target
 			</array>
 		</dict>
 	</array>
+```
+
