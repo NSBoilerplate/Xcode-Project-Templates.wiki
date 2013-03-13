@@ -124,6 +124,16 @@ example:
     <key>Kind</key>
     <string>Xcode.Xcode3.ProjectTemplateUnitKind</string>
 
+#### `Platforms`
+
+Specifies which platforms are allowed to use the templates, for example:
+
+
+	<key>Platforms</key>
+	<array>
+		<string>com.apple.platform.iphoneos</string>
+	</array>
+
 #### `Concrete`
 
 This is a boolean used by Xcode to determine if the templates should be shown in the new projects dialog. If false the template is hidden and if true it's visible. This is useful for creating shared templates of common functionality that are not full project templates in themselves.
@@ -361,32 +371,61 @@ Now, the resulting `MyClass.m` would contain:
 
 Definition keys can also include wildcards, for example:
 
-	*:comments
-	*:import:*
+	*:implementation:dealloc
+	*:implementation:dealloc:*
+
+These definitions are defined using some generic strings and variables.	
 	
-TODO discuss
+	<key>Definitions</key>
+	<dict>
+		<key>*:implementation:dealloc</key>
+		<dict>
+			<key>Beginning</key>
+			<string>- (void)dealloc
+	{</string>
+			<key>End</key>
+			<string>    [super dealloc];
+	}
+	</string>
+			<key>Indent</key>
+			<integer>1</integer>
+		</dict>
+		<key>*:implementation:dealloc:*</key>
+		<string>[___*___ release];</string>
+	</dict>
 
-as well as variables
+By using the special `___*___` wildcard variable in the definition, the Nodes array can then be used to directly insert content based on the path name, for example:
 
-	__PACKAGENAME__Class.m
+	<key>Nodes</key>
+	<array>
+	    <string>MasterViewController.m:implementation:dealloc:_detailViewController</string>
+	</array>
 	
-where `__PACKAGENAME__` would be replaced by the actual package name.
+creates:
 
-## Variables
+	- (void)dealloc
+	{
+		[_detailViewController release];
+		[super dealloc];
+	}
+	
 
-TODO need to create a definitive list
+The wildcard represents the remaining value in the key.
 
-* `___IMPORTHEADER_categoryClass___`
-* `___VARIABLE_categoryClass:identifier___`
+Keys and other parts of the template can use other constants as well.
 
-* `___IMPORTHEADER_extensionClass___`
-* `___VARIABLE_extensionClass:identifier___`
-* `___VARIABLE_extensionName:identifier___`
 
-* `___IMPORTHEADER_cocoaTouchSubclass___`
-* `___VARIABLE_cocoaTouchSubclass___`
+## Constants
 
-* `___VARIABLE_classPrefix:identifier___` – the class prefix as specified in the New Project wizard.
+
+constants in `TemplateInfo.plist` files are identified by a triple underscore (`___`) on either side of the constant's name, such as:
+
+	___PACKAGENAME___Class.m
+	
+where `___PACKAGENAME___` contains the actual package name so the resulting implementation file would have the appropriate name.
+
+There are several different pre-defined constants you can use including:
+
 * `___COPYRIGHT___` – the copyright message.
 * `___DATE___` — the current date when the new project is created.
 * `___DIRECTORY___` — the full path of directory in which the new file is being created.
@@ -397,23 +436,365 @@ TODO need to create a definitive list
 * `___FULLUSERNAME___` — the full name of the current Xcode user.
 * `___ORGANIZATIONNAME___` — the organization name as specified in the New Project wizard.
 * `___PACKAGENAME___` — package name entered by the user in the New Project wizard.
+* `___PARENTPACKAGENAME___` – 
 * `___PROJECTNAME___` — the name of the project in which file is created, empty if no project.
 * `___PROJECTNAMEASIDENTIFIER___` — same as `PROJECTNAME`, but modified to be a legal C-style identifier.
 * `___TIME___` – the current time when the file is created.
 * `___USERNAME___` – the account name of the logged-in user.
- 
- 
-## New Projet Wizard
 
-### TemplateInfo.plist `Options`
+Along with there there are others I've seen prefixd with `IMPORTHEADER` but I haven't figured out where they come from yet. 
 
-## Build Properties
+* `___IMPORTHEADER_categoryClass___`
+* `___IMPORTHEADER_extensionClass___`
+* `___IMPORTHEADER_cocoaTouchSubclass___`
 
-### `Platforms`
-### `Project`
-### `Targets`
+Constants can also be created via Macros and from the New Project Wizard Options.
 
 ## `Macros`
 
-No idea yet how these work???
+Macros are a way of defining your own constants in templates. For example, here's a macro that's used in the ARC Template
 
+    <key>Macros</key>
+    <dict>
+        <key>AR</key>
+        <string> autorelease]</string>
+        <key>RP</key>
+        <string>[</string>
+        <key>RT</key>
+        <string> retain]</string>
+    </dict> 
+
+These macros define three constants:
+
+1. `AR` which outputs ` autorelease]`
+2. `RP` which outputs `[`
+3. `RT` which outputs ` retain]`
+
+
+Using these constants, you could write template output using the following format:
+
+    self.window = ___RP___[[UIWindow alloc] initWithFrame:[[UIScreen mainScreen] bounds]]___AR___;
+
+combined with the constants above, the output would be 
+
+    self.window = [[[UIWindow alloc] initWithFrame:[[UIScreen mainScreen] bounds]] autorelease];
+    
+However, in the case of the ARC template, if the user opts to use ARC instead, then the macros are defined with empty strings:
+
+    <key>Macros</key>
+    <dict>
+        <key>AR</key>
+        <string></string>
+        <key>RP</key>
+        <string></string>
+        <key>RT</key>
+        <string></string>
+    </dict> 
+
+and the same template content would result in ARC complient code without the autorelease and opening bracket:
+
+    self.window = [[UIWindow alloc] initWithFrame:[[UIScreen mainScreen] bounds]];
+
+See below for more on the New Project Wizard.
+
+The last group of variables are also directly related to the New Project Wizard and they're the variables that represent the chosen options. For example, if the tempalte asks the user for a class name, the option might use `userSubclass` as the option name, in which case the template would also include a constant with that variable's value. These constants follow the same format bu are also frefixed with `VARAIBLE` like this:
+
+    ___VARIABLE_userSubclass___
+
+Common examples in Apple's templates include:
+
+* `___VARIABLE_classPrefix:identifier___` 
+* `___VARIABLE_categoryClass:identifier___`
+* `___VARIABLE_extensionClass:identifier___`
+* `___VARIABLE_extensionName:identifier___`
+* `___VARIABLE_cocoaTouchSubclass___`
+
+## New Projet Wizard
+
+By combining Definitions, Nodes and Variables you can create powerful templates but to go further you need to may need to ask the project creator some questions about the project before it's created. For example, Apple's default templates ask things like the class prefix, company name, projects name and what features you'd like to include in this particular project type. 
+
+The `Options` element is an array of `dict`s that define each option in the New Project Wizard. Each option can include:
+
+### `Identifier`
+
+An identifier which is like a variable name that represents the value of the option, for example:
+
+    <key>Identifier</key>
+    <string>useARC</string>
+
+As described earlier, a constant with the selected value will be created in the format `___VARIABLE_identifier___`, for example `___VARIABLE_userARC___`.
+
+### `Description`
+
+A general description of what the option is for, which may be used for additional contextual help, for example:
+
+    <key>Description</key>
+    <string>Whether the new project should use Automatic Reference Counting</string>
+
+
+### `Default`
+
+The default value for the option, for example:
+
+    <key>Default</key>
+    <string>true</string>
+
+### `SortOrder`
+
+An integer used to sort the options in the New Project Wizard, for example:
+
+    <key>SortOrder</key>
+    <integer>2</integer>
+ 
+ 
+### `Name`
+ 
+ A label
+ 
+ 			<key>Name</key>
+			<string>Category</string>
+			
+### `NotPersisted`
+			
+			<key>NotPersisted</key>
+			<true/>
+
+### `Required`
+			
+			<key>Required</key>
+			<true/>
+
+### `RequiredOptions`
+ 
+ 		<key>RequiredOptions</key>
+		<dict>
+			<key>cocoaTouchSubclass</key>
+			<string>UITableViewController</string>
+		</dict>
+		
+### 'Type' 
+
+The `Type` defines what sort of input you're expecting. Type can be one of:
+
+#### `static` 
+
+Static shows the default values as static text in the wizard. This is useful for displaying the outcome of a result after selecting different options.
+
+	<dict>
+		<key>Identifier</key>
+		<string>productName</string>
+		<key>Name</key>
+		<string>A static example</string>
+		<key>Default</key>
+		<string>Hello World</string>
+		<key>Type</key>
+		<string>static</string>
+	</dict>
+
+[TODO include image]
+
+#### `checkbox` (and `Units`)
+
+Checkboxes allow you to create boolean options by displaying checkbox. For a checkbox to work properly you also need to include the `Units` key with a set of Definitions and Nodes that will be applied depending on the boolean selection. For example, here we offer a checkbox to include a README file:
+
+	<dict>
+		<key>Default</key>
+		<string>true</string>
+		<key>Description</key>
+		<string>Whether the new project should include a README file</string>
+		<key>Identifier</key>
+		<string>useREADME</string>
+		<key>Name</key>
+		<string>Include a README</string>
+		<key>SortOrder</key>
+		<integer>1</integer>
+		<key>Type</key>
+		<string>checkbox</string>
+		<key>Units</key>
+		<dict>
+			<key>false</key>
+			<array>
+			</array>
+			<key>true</key>
+			<array>
+				<dict>
+					<key>Definitions</key>
+					<dict>
+						<key>README</key>
+						<string>Enter you readme info here....</string>
+					</dict>
+					<key>Nodes</key>
+					<array>
+						<string>README</string>
+					</array>
+				</dict>
+			</array>
+		</dict>
+	</dict>
+
+[TODO include image]
+
+
+#### `text`
+
+Text allows you to add simple text inputs for things like project / class names or API keys.
+
+	<dict>
+		<key>Description</key>
+		<string>Your API key/string>
+		<key>Identifier</key>
+		<string>apiKey</string>
+		<key>Name</key>
+		<string>Service API Key</string>
+		<key>Required</key>
+		<true/>
+		<key>Type</key>
+		<string>text</string>
+	</dict> 
+
+[TODO include image]
+
+#### `class` 
+
+Class is a pre-defined list of the project's available classes.
+
+	<dict>
+		<key>Default</key>
+		<string>NSObject</string>
+		<key>Description</key>
+		<string>Which class to add a category to</string>
+		<key>Identifier</key>
+		<string>categoryClass</string>
+		<key>Name</key>
+		<string>Category on</string>
+		<key>Required</key>
+		<true/>
+		<key>Type</key>
+		<string>class</string>
+	</dict>
+
+#### `buildSetting`
+
+Including a `buildSetting` options allows you to update the buld settings specified in `Name` with the values specified in `Values`. For example:
+
+	<dict>
+		<key>Identifier</key>
+		<string>usingARC</string>
+		<key>Name</key>
+		<string>CLANG_ENABLE_OBJC_ARC</string>
+		<key>RequiredOptions</key>
+		<dict>
+			<key>cocoaTouchSubclass</key>
+			<string>UITableViewController</string>
+		</dict>
+		<key>Type</key>
+		<string>buildSetting</string>
+		<key>Values</key>
+		<array>
+			<string>NO</string>
+		</array>
+	</dict>
+
+
+#### `popup`
+
+If you want to show a single choice of multiple items you can use `popup` with the values specified in `Values`.  
+
+	<dict>
+		<key>Identifier</key>
+		<string>deviceFamily</string>
+		<key>Name</key>
+		<string>Device Family</string>
+		<key>Description</key>
+		<string>What device family to create the file for.</string>
+		<key>Type</key>
+		<string>popup</string>
+		<key>Default</key>
+		<string>iPhone</string>
+		<key>Values</key>
+		<array>
+			<string>iPhone</string>
+			<string>iPad</string>
+		</array>
+	</dict>
+
+#### Options across templates
+
+You can use the values of options from one template in another. Using our README example from earlier, another template could include 
+
+	<key>Options</key>
+	<array>
+		<dict>
+			<key>Identifier</key>
+			<string>useREADME</string>
+			<key>Units</key>
+			<dict>
+				<key>true</key>
+				<!-- other things to do if useREADME is true -->
+			</dict>
+		</dict>
+	</array> 
+
+## Build Properties
+
+### `Project`
+
+The Project dictionary specifies project level settings in either the `Configurations` key (allowing you to specify settings for individual configurations) or the `SharedSettings` key (applies to all configurations). The configureable keys are any of the standard build settings you're familiar with.
+
+	<key>Project</key>
+	<dict>
+		<key>Configurations</key>
+		<dict>
+			<key>Release</key>
+			<dict>
+				<key>VALIDATE_PRODUCT</key>
+				<string>YES</string>
+				<key>OTHER_CFLAGS</key>
+				<string>-DNS_BLOCK_ASSERTIONS=1</string>
+			</dict>
+		</dict>
+		<key>SharedSettings</key>
+		<dict>
+			<key>TARGETED_DEVICE_FAMILY</key>
+			<string>1,2</string>
+			<key>CODE_SIGN_IDENTITY[sdk=iphoneos*]</key>
+			<string>iPhone Developer</string>
+			<key>GCC_WARN_ABOUT_RETURN_TYPE</key>
+			<string>YES</string>
+			<key>GCC_WARN_UNUSED_VARIABLE</key>
+			<string>YES</string>
+		</dict>
+	</dict>
+	
+
+### `Targets`
+
+Targets are very similar to the `Project` group however they apply to the target level builds settings. Along with `Configurations` and `SharedSettings` you can specify an array of `Frameworks` to include in the target and a `Name` for the target.
+
+	<key>Targets</key>
+	<array>
+		<dict>
+			<key>Configurations</key>
+			<dict>
+				<key>Debug</key>
+				<dict/>
+				<key>Release</key>
+				<dict/>
+			</dict>
+			<key>Name</key>
+			<string>___PACKAGENAME___</string>
+			<key>SharedSettings</key>
+			<dict>
+				<key>ALWAYS_SEARCH_USER_PATHS</key>
+				<string>NO</string>
+				<key>PRODUCT_NAME</key>
+				<string>$(TARGET_NAME)</string>
+			</dict>
+			<key>Frameworks</key>
+			<array>
+				<string>UIKit</string>
+				<string>Foundation</string>
+				<string>CoreGraphics</string>
+			</array>
+		</dict>
+	</array>
