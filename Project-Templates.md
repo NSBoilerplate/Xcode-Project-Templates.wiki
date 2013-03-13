@@ -166,13 +166,13 @@ These are a list of the id's of other templates from which this template inherit
 example:
 
 ```xml
-    <key>Ancestors</key>
-    <array>
-        <string>com.nsboilerplate.template.project.CocoaPods</string>
-        <string>com.apple.dt.unit.objectiveCApplication</string>
-        <string>com.apple.dt.unit.iPhoneBase</string>
-        <string>com.apple.dt.unit.prefixable</string>
-    </array>
+	<key>Ancestors</key>
+	<array>
+		<string>com.nsboilerplate.template.project.CocoaPods</string>
+		<string>com.apple.dt.unit.objectiveCApplication</string>
+		<string>com.apple.dt.unit.iPhoneBase</string>
+		<string>com.apple.dt.unit.prefixable</string>
+	</array>
 ```
 
 #### `InjectionTargets`
@@ -291,7 +291,7 @@ In order to merge multiple templates, definition keys can also identify the cont
 	<key>README.md:installation</key>
 ```
 
-and 
+and
  
 ```xml
 	<key>README.md:contributors</key>
@@ -329,7 +329,7 @@ First, we'll start in a base template and define an empty method signature and o
 
 This `com.example.base` template includes a definition for `MyClass.m:exampleAction`. If we created a new project based on this template we would end up with a `MyClass.m` file with the following `exampleAction` method:
 
-```Objective-C
+```objc
 	- (void)exampleAction
 	{
 		// Just an example.
@@ -342,9 +342,9 @@ So far so good. But let's say that in another template, we want to add some code
 	<key>Identifier</key>
 	<string>com.example.setup</string>
 	<key>Ancestors</key>
-    <array>
-        <string>com.example.base</string>
-    </array>
+	<array>
+		<string>com.example.base</string>
+	</array>
 	<key>Definitions</key>
 	<dict>
 		<key>MyClass.m:exampleAction:setup</key>
@@ -358,7 +358,7 @@ So far so good. But let's say that in another template, we want to add some code
 
 Now, if we were to use the `com.example.setup` template to create a project, `MyClass.m` would contain:
 
-```Objective-C
+```objc
 	- (void)exampleAction
 	{
 		// Just an example.
@@ -374,9 +374,9 @@ Now, let's extend this further and add another template that will insert code be
 	<key>Identifier</key>
 	<string>com.example.colours</string>
 	<key>Ancestors</key>
-    <array>
-        <string>com.example.setup</string>
-    </array>
+	<array>
+		<string>com.example.setup</string>
+	</array>
 	<key>Definitions</key>
 	<dict>
 		<key>MyClass.m:exampleAction:setup</key>
@@ -400,7 +400,7 @@ Now, let's extend this further and add another template that will insert code be
 
 Now, the resulting `MyClass.m` would contain:
 
-```Objective-C
+```objc
 	- (void)exampleAction
 	{
 		// Just an example.
@@ -419,14 +419,14 @@ Definition keys can also include wildcards, for example:
 	<key>*:implementation:dealloc</key>
 ```
 
-or 
+or
 
 ```xml
 	<key>*:implementation:dealloc:*</key>
 ```
 
 These definitions are defined using some generic strings and variables.	
-	
+
 ```xml
 	<key>Definitions</key>
 	<dict>
@@ -458,7 +458,7 @@ By using the special `___*___` wildcard variable in the definition, the Nodes ar
 	
 creates:
 
-```Objective-C
+```objc
 	- (void)dealloc
 	{
 		[_detailViewController release];
@@ -534,7 +534,7 @@ Using these constants, you could write template output using the following forma
 
 combined with the constants above, the output would be 
 
-```Objective-C
+```objc
     self.window = [[[UIWindow alloc] initWithFrame:[[UIScreen mainScreen] bounds]] autorelease];
 ```
     
@@ -554,7 +554,7 @@ However, in the case of the ARC template, if the user opts to use ARC instead, t
 
 and the same template content would result in ARC complient code without the autorelease and opening bracket:
 
-```Objective-C
+```objc
     self.window = [[UIWindow alloc] initWithFrame:[[UIScreen mainScreen] bounds]];
 ```
 
