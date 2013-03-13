@@ -25,6 +25,7 @@ The only required file in a template is the `TemplateInfo.plist` file. You can a
 
 A typical file looks something like this (which happens to be a template to include a Cocoapods Podfile in the project):
 
+```xml
 	<?xml version="1.0" encoding="UTF-8"?>
 	<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 	<plist version="1.0">
@@ -79,6 +80,7 @@ A typical file looks something like this (which happens to be a template to incl
 	
 	</dict>
 	</plist>
+```
 
 TemplateInfo.plist can contain a number of keys. Here's what each of them do.
  
@@ -93,9 +95,10 @@ This is the unique id of the template. Each template needs to have a different i
 
 example: 
 
+```xml
     <key>Identifier</key>
     <string>com.nsboilerplate.template.project.CocoaPods</string>
-
+```
 
 #### `Name`
 
@@ -103,8 +106,10 @@ The name of the template.
 
 example:
 
+```xml
 		<key>Name</key>
 		<string>CocoaPods</string>
+```
 
 #### `Description`
 
@@ -112,8 +117,10 @@ The description of the template.
 
 example:
 
+```xml
     <key>Description</key>
     <string>NSBoilerplate CocoaPods template.</string>
+```
 	
 #### `Kind`
 
@@ -121,18 +128,21 @@ The kind of template. For projects this is always `Xcode.Xcode3.ProjectTemplateU
 
 example:
 
+```xml
     <key>Kind</key>
     <string>Xcode.Xcode3.ProjectTemplateUnitKind</string>
+```
 
 #### `Platforms`
 
 Specifies which platforms are allowed to use the templates, for example:
 
-
+```xml
 	<key>Platforms</key>
 	<array>
 		<string>com.apple.platform.iphoneos</string>
 	</array>
+```
 
 #### `Concrete`
 
@@ -140,8 +150,10 @@ This is a boolean used by Xcode to determine if the templates should be shown in
 
 example:
 
+```xml
     <key>Contrete</key>
     <true/>
+```
 
 ### Inheritance
 
@@ -153,6 +165,7 @@ These are a list of the id's of other templates from which this template inherit
 
 example:
 
+```xml
     <key>Ancestors</key>
     <array>
         <string>com.nsboilerplate.template.project.CocoaPods</string>
@@ -160,6 +173,7 @@ example:
         <string>com.apple.dt.unit.iPhoneBase</string>
         <string>com.apple.dt.unit.prefixable</string>
     </array>
+```
 
 #### `InjectionTargets`
 
@@ -167,10 +181,12 @@ Injections targets are similar to categories in Objective-C. A template that inc
 
 example:
 
+```xml
 	<key>InjectionTargets</key>
 	<array>
 		<string>com.nsboilerplate.template.project.CocoaPods</string>
 	</array>
+```
 
 ### Content Generation 
 
@@ -182,6 +198,7 @@ Here's where things start to get interesting. Definitions list the variables and
 
 For example, if you want add a given file called `README.md` to your project, you need to add a definition such as this: 
 
+```xml
 	<key>Definitions</key>
 	<dict>
 		<key>README.md</key>
@@ -192,6 +209,7 @@ For example, if you want add a given file called `README.md` to your project, yo
 			<array/>
 		</dict>
 	</dict>
+```
 
 The keys in the definition start by specifying the file you're editing or creating. In this particular example the file `README.md` is created by copy it from the template's folder as defined by the `dict`'s `Path`. I don't want to add the README file to the `Copy Bundle Resources` build phase so I've also included the `TargetIndices` with an empty array to specify no targets.
 
