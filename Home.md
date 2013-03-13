@@ -6,6 +6,5 @@ The ultimate goal of this project is to create a proper Xcode template that can 
 
 So I'm in the process of figuring that out. You can take a look at the documentation I've created so far:
 
-* [[Xcode 4 Project Template Documentation|project-templates]]
-
+* [[Xcode 4 Project Template Documentation|Creating-Xcode-4.x-Project-Templates]]
 
