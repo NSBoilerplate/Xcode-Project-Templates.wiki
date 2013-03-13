@@ -666,7 +666,7 @@ A static option will show the values as static text in the wizard. If the option
 	</dict>
 ```
 
-![Image of static in New Project Wizard](images/option-static.png)
+![Image of static in New Project Wizard](images/options-static.png)
 
 #### `checkbox` (and `Units`)
 
@@ -709,7 +709,7 @@ Checkboxes allow you to create boolean options by displaying checkbox. For a che
 	</dict>
 ```
 
-![Image of checkbox in New Project Wizard](images/option-checkbox.png)
+![Image of checkbox in New Project Wizard](images/options-checkbox.png)
 
 #### `text`
 
@@ -730,7 +730,7 @@ Text allows you to add simple text inputs for things like project / class names 
 	</dict> 
 ```
 
-![Image of text in New Project Wizard](images/option-text.png)
+![Image of text in New Project Wizard](images/options-text.png)
 
 #### `class` 
 
@@ -778,7 +778,7 @@ If you want to show a single choice of multiple items you can use `popup` with t
 	</dict>
 ```
 
-![Image of popup in New Project Wizard](images/option-popup.png)
+![Image of popup in New Project Wizard](images/options-popup.png)
 
 #### `buildSetting`
 
