@@ -452,7 +452,7 @@ By using the special `___*___` wildcard variable in the definition, the Nodes ar
 ```xml
 	<key>Nodes</key>
 	<array>
-	    <string>MasterViewController.m:implementation:dealloc:_detailViewController</string>
+		<string>MasterViewController.m:implementation:dealloc:_detailViewController</string>
 	</array>
 ```
 	
@@ -464,12 +464,11 @@ creates:
 		[_detailViewController release];
 		[super dealloc];
 	}
-```	
+```
 
 The wildcard represents the remaining value in the key.
 
 Keys and other parts of the template can use other constants as well.
-
 
 ## Constants
 
