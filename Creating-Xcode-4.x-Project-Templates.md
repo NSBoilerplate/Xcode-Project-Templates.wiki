@@ -1,8 +1,6 @@
-## NOTE TO READERS
-**This information is a work in progress. Most is probably right. Some of it is wrong. This document will be changing frequently. When I feel the documentation is sufficient, I'll remove this warning.**
 
-
-## Template Locations
+<div style="border: 1px solid; margin: 10px 0px; padding:10px; color:red;">
+<b>NOTE TO READERS</b> This information is a work in progress. Most is probably right. Some of it is probably wrong. It is changing frequently. When I feel the documentation is sufficient, I'll remove this warning.</div>
 
 The default Xcode 4.x project templates are located in the Xcode.app bundle. For Mac apps they are here:
 
@@ -14,8 +12,9 @@ and for iOS app they are here:
 
 For custom templates, you're best to add them to your local library `~/Library/Developer/Xcode/Templates/` so that when you update Xcode it doesn't delete them all on you.
 
-## Template File Structure
 
+# Reference
+ 
 The only required file in a template is the `TemplateInfo.plist` file. You can also include additional files alongside your plist that you can then copy into new projects.
 
 ## TemplateInfo.plist
