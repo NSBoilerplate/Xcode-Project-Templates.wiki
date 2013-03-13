@@ -9,11 +9,11 @@ Documentation is sparse. Here's what's I've figured out so far.
 
 The default Xcode 4.x project templates are located in the Xcode.app bundle. For Mac apps they are here:
 
-    Xcode.app/Contents/Developer/Library/Xcode/Templates/Project Templates/ 
+	Xcode.app/Contents/Developer/Library/Xcode/Templates/Project Templates/ 
 
 and for iOS app they are here:
 
- 	Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/Xcode/Templates/Project Templates/
+	Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library/Xcode/Templates/Project Templates/
 
 For custom templates, you're best to add them to your local library `~/Library/Developer/Xcode/Templates/` so that when you update Xcode it doesn't delete them all on you.
 
@@ -96,8 +96,8 @@ This is the unique id of the template. Each template needs to have a different i
 example: 
 
 ```xml
-    <key>Identifier</key>
-    <string>com.nsboilerplate.template.project.CocoaPods</string>
+	<key>Identifier</key>
+	<string>com.nsboilerplate.template.project.CocoaPods</string>
 ```
 
 #### `Name`
@@ -118,8 +118,8 @@ The description of the template.
 example:
 
 ```xml
-    <key>Description</key>
-    <string>NSBoilerplate CocoaPods template.</string>
+	<key>Description</key>
+	<string>NSBoilerplate CocoaPods template.</string>
 ```
 	
 #### `Kind`
@@ -129,8 +129,8 @@ The kind of template. For projects this is always `Xcode.Xcode3.ProjectTemplateU
 example:
 
 ```xml
-    <key>Kind</key>
-    <string>Xcode.Xcode3.ProjectTemplateUnitKind</string>
+	<key>Kind</key>
+	<string>Xcode.Xcode3.ProjectTemplateUnitKind</string>
 ```
 
 #### `Platforms`
@@ -151,8 +151,8 @@ This is a boolean used by Xcode to determine if the templates should be shown in
 example:
 
 ```xml
-    <key>Contrete</key>
-    <true/>
+	<key>Contrete</key>
+	<true/>
 ```
 
 ### Inheritance
@@ -436,7 +436,7 @@ These definitions are defined using some generic strings and variables.
 			<string>- (void)dealloc
 	{</string>
 			<key>End</key>
-			<string>    [super dealloc];
+			<string>	[super dealloc];
 	}
 	</string>
 			<key>Indent</key>
@@ -509,15 +509,15 @@ Constants can also be created via Macros and from the New Project Wizard Options
 Macros are a way of defining your own constants in templates. For example, here's a macro that's used in the ARC Template
 
 ```xml
-    <key>Macros</key>
-    <dict>
-        <key>AR</key>
-        <string> autorelease]</string>
-        <key>RP</key>
-        <string>[</string>
-        <key>RT</key>
-        <string> retain]</string>
-    </dict> 
+	<key>Macros</key>
+	<dict>
+		<key>AR</key>
+		<string> autorelease]</string>
+		<key>RP</key>
+		<string>[</string>
+		<key>RT</key>
+		<string> retain]</string>
+	</dict> 
 ```
 
 These macros define three constants:
@@ -534,34 +534,34 @@ Using these constants, you could write template output using the following forma
 combined with the constants above, the output would be 
 
 ```objc
-    self.window = [[[UIWindow alloc] initWithFrame:[[UIScreen mainScreen] bounds]] autorelease];
+	self.window = [[[UIWindow alloc] initWithFrame:[[UIScreen mainScreen] bounds]] autorelease];
 ```
-    
+
 However, in the case of the ARC template, if the user opts to use ARC instead, then the macros are defined with empty strings:
 
 ```xml
-    <key>Macros</key>
-    <dict>
-        <key>AR</key>
-        <string></string>
-        <key>RP</key>
-        <string></string>
-        <key>RT</key>
-        <string></string>
-    </dict> 
+	<key>Macros</key>
+	<dict>
+		<key>AR</key>
+		<string></string>
+		<key>RP</key>
+		<string></string>
+		<key>RT</key>
+		<string></string>
+	</dict>
 ```
 
 and the same template content would result in ARC complient code without the autorelease and opening bracket:
 
 ```objc
-    self.window = [[UIWindow alloc] initWithFrame:[[UIScreen mainScreen] bounds]];
+	self.window = [[UIWindow alloc] initWithFrame:[[UIScreen mainScreen] bounds]];
 ```
 
 See below for more on the New Project Wizard.
 
 The last group of variables are also directly related to the New Project Wizard and they're the variables that represent the chosen options. For example, if the tempalte asks the user for a class name, the option might use `userSubclass` as the option name, in which case the template would also include a constant with that variable's value. These constants follow the same format bu are also frefixed with `VARAIBLE` like this:
 
-    ___VARIABLE_userSubclass___
+	___VARIABLE_userSubclass___
 
 Common examples in Apple's templates include:
 
@@ -582,8 +582,8 @@ The `Options` element is an array of `dict`s that define each option in the New 
 An identifier which is like a variable name that represents the value of the option, for example:
 
 ```xml
-    <key>Identifier</key>
-    <string>useARC</string>
+	<key>Identifier</key>
+	<string>useARC</string>
 ```
 
 As described earlier, a constant with the selected value will be created in the format `___VARIABLE_identifier___`, for example `___VARIABLE_userARC___`.
@@ -593,8 +593,8 @@ As described earlier, a constant with the selected value will be created in the 
 A general description of what the option is for, which may be used for additional contextual help, for example:
 
 ```xml
-    <key>Description</key>
-    <string>Whether the new project should use Automatic Reference Counting</string>
+	<key>Description</key>
+	<string>Whether the new project should use Automatic Reference Counting</string>
 ```
 
 ### `Default`
@@ -602,8 +602,8 @@ A general description of what the option is for, which may be used for additiona
 The default value for the option, for example:
 
 ```xml
-    <key>Default</key>
-    <string>true</string>
+	<key>Default</key>
+	<string>true</string>
 ```
 
 ### `SortOrder`
@@ -611,9 +611,9 @@ The default value for the option, for example:
 An integer used to sort the options in the New Project Wizard, for example:
 
 ```xml
-    <key>SortOrder</key>
-    <integer>2</integer>
-``` 
+	<key>SortOrder</key>
+	<integer>2</integer>
+```
  
 ### `Name`
  
@@ -622,16 +622,17 @@ An integer used to sort the options in the New Project Wizard, for example:
 ```xml
 	<key>Name</key>
 	<string>Category</string>
-```			
+```
+
 ### `NotPersisted`
-			
+
 ```xml
 	<key>NotPersisted</key>
 	<true/>
 ```
 
 ### `Required`
-			
+
 ```xml
 	<key>Required</key>
 	<true/>
@@ -853,7 +854,7 @@ The Project dictionary specifies project level settings in either the `Configura
 			<string>YES</string>
 		</dict>
 	</dict>
-```	
+```
 
 ### `Targets`
 
@@ -889,3 +890,4 @@ Targets are very similar to the `Project` group however they apply to the target
 	</array>
 ```
 
+end.
