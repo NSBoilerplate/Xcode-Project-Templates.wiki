@@ -1,6 +1,5 @@
-
 <div style="border: 1px solid; margin: 10px 0px; padding:10px; color:red;">
-<b>NOTE TO READERS</b> This information is a work in progress. Most is probably right. Some of it is probably wrong. It is changing frequently. When I feel the documentation is sufficient, I'll remove this warning.</div>
+<b>NOTE TO READERS:</b> This information is a work in progress. Most is probably right. Some of it is probably wrong. It is changing frequently. When I feel the documentation is sufficient, I'll remove this warning.</div>
 
 The default Xcode 4.x project templates are located in the Xcode.app bundle. For Mac apps they are here:
 
@@ -225,7 +224,7 @@ Each `dict` value in the definitions `dict` has a number of possible keys includ
 
 * `Path` — a `string` to the path of a resource in the template folder that will be copied to the key's location.
 * `TargetIndices` — an`array` of target names to which the file should be added in the `Copy Bundle Resources` build phase.
-* `Group` — a `string` or `array` representing the Group whee the files should be included in the Xcode project file browser. If an `array` of `string` elements is defined then each string represents a subgroup. For example "Supporting Files > Documentation" would be:
+* `Group` — a `string` or `array` representing the Group where the files should be included in the Xcode project file browser. If an `array` of `string` elements is defined then each string represents a subgroup. For example "Supporting Files > Documentation" would be:
 
 ```xml
 	<key>Definitions</key>
@@ -234,8 +233,8 @@ Each `dict` value in the definitions `dict` has a number of possible keys includ
 		<dict>
 			<key>Group</key>
 			<array>
-				<string>Supproting Files</string>
-				<string>Documention</string>
+				<string>Supporting Files</string>
+				<string>Documentation</string>
 			</array>
 		</dict>
 	</dict>
@@ -245,7 +244,7 @@ Each `dict` value in the definitions `dict` has a number of possible keys includ
 * `End` — a `string` to add to the end of the content.
 * `Indent` — an `integer` that represents the number of indent placeholders the content should be indented.
  
-As well, if the definition dictionary values is a `sting` element, then the content of the element will be used as the content.
+As well, if the definition dictionary value is a `string` element, then the content of the element will be used as the content.
 
 ```xml
 	<key>Definitions</key>
@@ -259,7 +258,7 @@ As well, if the definition dictionary values is a `sting` element, then the cont
 
 Once you have definitions in place you need to create nodes that create or copy files to your project.
 
-The `Nodes` `array` is simply a list of the keys in the `Definitions` `dict` that are included int the template. Later, we look at the New Project Wizard, you'll see how to optionally include nodes based on user selections.
+The `Nodes` `array` is simply a list of the keys in the `Definitions` `dict` that are included in the template. Later, we look at the New Project Wizard, you'll see how to optionally include nodes based on user selections.
 
 Nodes take the format:
 
@@ -332,7 +331,7 @@ This `com.example.base` template includes a definition for `MyClass.m:exampleAct
 	}
 ```
 
-So far so good. But let's say that in another template, we want to add some code inside `exampleAction`'s implementation. For that, we would set the templates ancestor to be `com.example.base` and define an additional suffix on `MyClass.m:exampleAction` 
+So far so good. But let's say that in another template, we want to add some code inside `exampleAction`'s implementation. For that, we would set the template's ancestor to be `com.example.base` and define an additional suffix on `MyClass.m:exampleAction` 
 
 ```xml
 	<key>Identifier</key>
@@ -468,7 +467,7 @@ Keys and other parts of the template can use other constants as well.
 
 ## Constants
 
-constants in `TemplateInfo.plist` files are identified by a triple underscore (`___`) on either side of the constant's name, such as:
+Constants in `TemplateInfo.plist` files are identified by a triple underscore (`___`) on either side of the constant's name, such as:
 
 	___PACKAGENAME___Class.m
 	
@@ -555,7 +554,7 @@ and the same template content would result in ARC complient code without the aut
 
 See below for more on the New Project Wizard.
 
-The last group of variables are also directly related to the New Project Wizard and they're the variables that represent the chosen options. For example, if the tempalte asks the user for a class name, the option might use `userSubclass` as the option name, in which case the template would also include a constant with that variable's value. These constants follow the same format bu are also frefixed with `VARAIBLE` like this:
+The last group of variables are also directly related to the New Project Wizard and they're the variables that represent the chosen options. For example, if the template asks the user for a class name, the option might use `userSubclass` as the option name, in which case the template would also include a constant with that variable's value. These constants follow the same format but are also prefixed with `VARAIBLE` like this:
 
 	___VARIABLE_userSubclass___
 
@@ -567,9 +566,9 @@ Common examples in Apple's templates include:
 * `___VARIABLE_extensionName:identifier___`
 * `___VARIABLE_cocoaTouchSubclass___`
 
-## New Projet Wizard
+## New Project Wizard
 
-By combining Definitions, Nodes and Variables you can create powerful templates but to go further you need to may need to ask the project creator some questions about the project before it's created. For example, Apple's default templates ask things like the class prefix, company name, projects name and what features you'd like to include in this particular project type. 
+By combining Definitions, Nodes and Variables you can create powerful templates but to go further you may need to ask the project creator some questions about the project before it's created. For example, Apple's default templates ask for things like the class prefix, company name, projects name and what features you'd like to include in this particular project type. 
 
 The `Options` element is an array of `dict`s that define each option in the New Project Wizard. Each option can include:
 
@@ -696,7 +695,7 @@ Checkboxes allow you to create boolean options by displaying checkbox. For a che
 					<key>Definitions</key>
 					<dict>
 						<key>README</key>
-						<string>Enter you readme info here....</string>
+						<string>Enter your readme info here....</string>
 					</dict>
 					<key>Nodes</key>
 					<array>
@@ -857,7 +856,7 @@ The Project dictionary specifies project level settings in either the `Configura
 
 ### `Targets`
 
-Targets are very similar to the `Project` group however they apply to the target level builds settings. Along with `Configurations` and `SharedSettings` you can specify an array of `Frameworks` to include in the target and a `Name` for the target.
+Targets are very similar to the `Project` group, however they apply to the target level build's settings. Along with `Configurations` and `SharedSettings` you can specify an array of `Frameworks` to include in the target and a `Name` for the target.
 
 ```xml
 	<key>Targets</key>
