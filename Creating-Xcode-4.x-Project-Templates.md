@@ -146,7 +146,7 @@ This is a boolean used by Xcode to determine if the templates should be shown in
 example:
 
 ```xml
-	<key>Contrete</key>
+	<key>Concrete</key>
 	<true/>
 ```
 
